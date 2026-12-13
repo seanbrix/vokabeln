@@ -210,6 +210,33 @@ main{flex:1;padding:40px 48px 56px}
 .wide{width:100%}
 .selfq{font-size:14px;font-weight:700;color:var(--ink2);text-align:center}
 
+/* Statistik */
+.today-btn{border:0;width:100%;text-align:left;color:var(--ink);transition:transform .12s ease}
+.today-btn:hover{transform:translateY(-1px)}
+.today-btn .go{margin-left:auto;color:var(--muted)}
+button.pill{border:0}
+.stats-page{display:flex;flex-direction:column;gap:22px;max-width:1000px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.kpi{background:var(--surface);border:2px solid var(--border);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:4px}
+.kpi b{font-family:'Fredoka',sans-serif;font-weight:600;font-size:34px;line-height:1.1}
+.kpi .k-label{font-size:13px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.kpi .k-sub{font-size:13px;font-weight:700;color:var(--ink2)}
+.chart{display:flex;align-items:flex-end;gap:6px;height:180px;padding-top:8px}
+.daycol{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%}
+.daybar{flex:1;width:100%;max-width:34px;display:flex;flex-direction:column-reverse;border-radius:8px;overflow:hidden;background:var(--track)}
+.daybar i{display:block;width:100%}
+.daylbl{font-size:11px;font-weight:800;color:var(--muted)}
+.daylbl.on{color:var(--ink);background:var(--primarySoft);border-radius:6px;padding:0 4px}
+.daynum{font-size:11px;font-weight:800;color:var(--ink2);min-height:14px}
+.frow{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1.3fr) 92px;gap:14px;align-items:center;padding:10px 0;border-top:1px solid var(--track)}
+.frow-name{font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.frow-val{font-size:13px;font-weight:800;color:var(--ink2);text-align:right}
+.hard{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--track);font-weight:700;font-size:15px}
+.hard .fr{color:var(--primaryInk)}
+.two{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}
+.two > section{flex:1 1 360px;min-width:0}
+.danger{color:var(--red)}
+.only-phone{display:none}
 /* Done */
 .done{min-height:calc(100vh - 96px);min-height:calc(100dvh - 96px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;max-width:540px;margin:0 auto}
 .done h1{margin:0;font-size:38px}
@@ -240,6 +267,12 @@ main{flex:1;padding:40px 48px 56px}
 
 @media (max-width:1100px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:899px){
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .only-phone{display:inline}.only-desk{display:none}
+  .daycol:nth-child(-n+7){display:none}
+  .kpi b{font-size:28px}
+  .frow{grid-template-columns:minmax(0,1fr) 80px}
+  .frow .meter{grid-column:1 / -1;order:3}
   .sidebar{display:none}
   .topbar{display:flex}
   main{padding:20px 16px 32px}
@@ -626,6 +659,8 @@ var S = {
   progress: store.get('progress', {}),
   theme: store.get('theme', 'paris'),
   dir: store.get('dir', 'de'),
+  history: store.get('history', {}),
+  cardStats: store.get('cardStats', {}),
   today: (function () { var t = store.get('today', null); return t && t.day === dayKey() ? t : { day: dayKey(), n: 0 }; })(),
   view: 'home', folderIdx: -1, showAll: false, revealed: {}, quip: '', greet: '', paletteOpen: false, session: null
 };
@@ -829,13 +864,13 @@ function renderChrome() {
     }).join('') +
     '</nav>' +
     '<div style="display:flex;flex-direction:column;gap:8px;padding:0 4px"><span class="eyebrow">Farbwelt</span><div class="swatches">' + swatches(false) + '</div></div>' +
-    '<div class="today"><span class="star">' + I.star(20, '#1B2340') + '</span><span><span class="eyebrow" style="display:block">Heute geübt</span><span class="today-n">' + todayLabel() + '</span></span></div>';
+    '<button class="today today-btn" data-action="stats" aria-label="Heute geübt: ' + todayLabel() + '. Statistik öffnen"><span class="star">' + I.star(20, '#1B2340') + '</span><span><span class="eyebrow" style="display:block">Heute geübt</span><span class="today-n">' + todayLabel() + '</span></span><span class="go">' + I.arrow + '</span></button>';
 
   var left;
-  if (S.view === 'folder') left = '<button class="icon-btn" data-action="home" aria-label="Zurück zu allen Ordnern">' + I.back + '</button><span class="tb-title">Alle Ordner</span>';
+  if (S.view === 'folder' || S.view === 'stats') left = '<button class="icon-btn" data-action="home" aria-label="Zurück zur Übersicht">' + I.back + '</button><span class="tb-title">' + (S.view === 'stats' ? 'Statistik' : 'Alle Ordner') + '</span>';
   else left = '<button class="brand" data-action="home" style="padding:0 0 0 4px">' + mascot(40, 'idle', 'top') + '<span class="h" style="font-size:21px">Mot à mot</span></button>';
   $('#topbar').innerHTML = '<div class="tb-left">' + left + '</div>' +
-    '<span class="pill">' + I.star(18, '#E0A100') + 'Heute: ' + todayLabel() + '</span>' +
+    '<button class="pill" data-action="stats" aria-label="Heute: ' + todayLabel() + '. Statistik öffnen">' + I.star(18, '#E0A100') + 'Heute: ' + todayLabel() + '</button>' +
     '<button class="icon-btn" data-action="palette" aria-label="Farbwelt wählen" aria-expanded="' + S.paletteOpen + '">' + I.palette + '</button>';
   var p = $('#palette');
   p.hidden = !S.paletteOpen;
@@ -919,18 +954,89 @@ function learnHTML() {
 }
 function doneHTML() {
   var s = S.session, errs = s.almost + s.wrong;
-  var pool = s.scope === 'all' ? allIdx() : S.folders[s.folderIdx].cards;
-  var rep = counts(pool).rep;
+  var rep = counts(s.pool).rep;
   return '<div class="done">' + mascot(150, errs ? 'idle' : 'happy', 'main', errs ? 'wave' : 'jump') +
     '<h1 class="h">' + (errs ? 'Pas mal.' : 'Parfait !') + '</h1>' +
     '<p>' + (errs ? 'Ein paar Karten sitzen noch nicht. Die kommen in die Wiederholung – François besteht darauf.' : 'Alles richtig. Fast so gut wie François.') + '</p>' +
     '<div class="stats"><div class="stat"><b style="color:var(--primaryInk)">' + s.right + '</b><span>richtig</span></div><div class="stat"><b style="color:var(--accentInk)">' + s.almost + '</b><span>fast</span></div><div class="stat"><b style="color:var(--red)">' + s.wrong + '</b><span>falsch</span></div></div>' +
-    '<div class="row-btns"><button class="btn btn-ghost" data-action="quit">' + (s.scope === 'all' ? 'Zur Übersicht' : 'Zurück zum Ordner') + '</button>' +
+    '<div class="row-btns"><button class="btn btn-ghost" data-action="quit">' + (s.scope === 'all' ? 'Zur Übersicht' : s.scope === 'list' ? 'Zur Statistik' : 'Zurück zum Ordner') + '</button>' +
     (rep ? '<button class="btn btn-accent" data-action="again" data-mode="repeat">Fehler wiederholen (' + rep + ')</button>' : '<button class="btn btn-primary" data-action="again" data-mode="all">Nochmal alle lernen</button>') +
     '</div></div>';
 }
+/* ===================== Statistik ===================== */
+function keyOf(d) { return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+function lastDays(n) {
+  var out = [], base = new Date(); base.setHours(12, 0, 0, 0);
+  for (var i = n - 1; i >= 0; i--) { var d = new Date(base); d.setDate(base.getDate() - i); out.push({ key: keyOf(d), date: d, v: S.history[keyOf(d)] || { n: 0, right: 0, almost: 0, wrong: 0 } }); }
+  return out;
+}
+function streak() {
+  var d = new Date(); d.setHours(12, 0, 0, 0);
+  var has = function () { var h = S.history[keyOf(d)]; return h && h.n > 0; };
+  if (!has()) d.setDate(d.getDate() - 1);
+  var k = 0; while (has()) { k++; d.setDate(d.getDate() - 1); }
+  return k;
+}
+function hardCards() {
+  var byKey = {}; S.cards.forEach(function (c) { if (!(c.key in byKey)) byKey[c.key] = c.idx; });
+  return Object.keys(S.cardStats).filter(function (k) { return k in byKey && S.cardStats[k].w > 0; })
+    .map(function (k) { var cs = S.cardStats[k]; return { idx: byKey[k], w: cs.w, a: cs.a }; })
+    .sort(function (x, y) { return (y.w - x.w) || (y.w / y.a - x.w / x.a); })
+    .slice(0, 6);
+}
+function statsHTML() {
+  var days = lastDays(14), week = days.slice(-7);
+  var wk = week.reduce(function (a, d) { a.n += d.v.n; a.right += d.v.right; a.almost += d.v.almost; return a; }, { n: 0, right: 0, almost: 0 });
+  var acc = wk.n ? Math.round(wk.right / wk.n * 100) : null;
+  var all = counts(allIdx()), st = streak();
+  var keys = Object.keys(S.history).filter(function (k) { return S.history[k].n > 0; });
+  var total = keys.reduce(function (a, k) { return a + S.history[k].n; }, 0);
+  var first = keys.map(function (k) { var p = k.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }).sort(function (a, b) { return a - b; })[0];
+  var max = Math.max.apply(null, days.map(function (d) { return d.v.n; }).concat([1]));
+  var wd = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
+  var quip = S.quip || (!total ? 'Noch keine Statistik. Ich warte. Elegant, aber ich warte.'
+    : st >= 5 ? st + ' Tage am Stück! Presque aussi discipliné que moi.'
+    : acc !== null && acc >= 80 ? acc + '\u00a0% richtig diese Woche. Ich bin … beeindruckt.'
+    : st >= 2 ? st + ' Tage in Folge. Nicht aufhören, mon ami.'
+    : 'Statistik lügt nicht. Ich auch nicht. Weiter üben!');
+  var chartLabel = 'Geübte Karten der letzten 14 Tage: ' + days.map(function (d) { return d.date.getDate() + '.' + (d.date.getMonth() + 1) + '. ' + d.v.n; }).join(', ');
+  var hard = hardCards();
+  return '<div class="stats-page">' +
+    '<div class="fhead"><span class="fico dark" style="width:52px;height:52px;border-radius:16px">' + I.star(26, 'currentColor') + '</span><div><h1 class="h">Deine Statistik</h1><span class="muted" style="font-weight:700;font-size:14px">Gespeichert nur auf diesem Gerät</span></div></div>' +
+    '<div class="quiprow">' + mascot(72, total ? 'idle' : 'think', 'main', 'wave') + '<div class="bubble">' + esc(quip) + '</div></div>' +
+    '<div class="kpis">' +
+    '<div class="kpi"><span class="k-label">Heute</span><b>' + S.today.n + '</b><span class="k-sub">' + (S.today.n === 1 ? 'Karte geübt' : 'Karten geübt') + '</span></div>' +
+    '<div class="kpi"><span class="k-label">Serie</span><b>' + st + '</b><span class="k-sub">' + (st === 1 ? 'Tag am Stück' : 'Tage am Stück') + '</span></div>' +
+    '<div class="kpi"><span class="k-label">Trefferquote</span><b>' + (acc === null ? '–' : acc + '\u00a0%') + '</b><span class="k-sub">' + (wk.n ? 'richtig in 7 Tagen · ' + Math.round(wk.almost / wk.n * 100) + '\u00a0% fast' : 'noch keine Antworten diese Woche') + '</span></div>' +
+    '<div class="kpi"><span class="k-label">Sicher</span><b>' + all.sure + '</b><span class="k-sub">von ' + plural(all.n, 'Karte', 'Karten') + (all.n ? ' · ' + Math.round(all.sure / all.n * 100) + '\u00a0%' : '') + '</span></div>' +
+    '</div>' +
+    '<section class="panel"><div class="sec-head"><h2 class="h">Die letzten <span class="only-desk">14</span><span class="only-phone">7</span> Tage</h2><div class="legend"><span><i style="background:var(--primary)"></i>richtig</span><span><i style="background:var(--accent)"></i>fast</span><span><i style="background:var(--red)"></i>falsch</span></div></div>' +
+    '<div class="chart" role="img" aria-label="' + esc(chartLabel) + '">' + days.map(function (d, i) {
+      var v = d.v, hpx = function (x) { return (x / max * 100) + '%'; };
+      var on = i === days.length - 1;
+      return '<div class="daycol" title="' + d.date.getDate() + '.' + (d.date.getMonth() + 1) + '.: ' + v.n + ' Karten (' + v.right + ' richtig, ' + v.almost + ' fast, ' + v.wrong + ' falsch)"><span class="daynum">' + (v.n || '') + '</span>' +
+        '<div class="daybar"><div style="height:' + hpx(v.n) + ';display:flex;flex-direction:column-reverse"><i style="flex:' + v.right + ';background:var(--primary)"></i><i style="flex:' + v.almost + ';background:var(--accent)"></i><i style="flex:' + v.wrong + ';background:var(--red)"></i></div></div>' +
+        '<span class="daylbl' + (on ? ' on' : '') + '">' + (on ? 'Heute' : wd[d.date.getDay()]) + '</span></div>';
+    }).join('') + '</div></section>' +
+    '<div class="two">' +
+    '<section class="panel"><h2 class="h" style="margin-bottom:6px">Fortschritt pro Ordner</h2>' +
+    (S.folders.length ? S.folders.map(function (f, i) {
+      var c = counts(f.cards);
+      return '<div class="frow"><span class="frow-name">' + esc(f.name) + '</span>' + meter(c) + '<span class="frow-val">' + c.sure + '/' + c.n + ' · ' + (c.n ? Math.round(c.sure / c.n * 100) : 0) + '\u00a0%</span></div>';
+    }).join('') : '<p class="hint">Noch keine Ordner geladen.</p>') + '</section>' +
+    '<section class="panel" style="display:flex;flex-direction:column"><h2 class="h" style="margin-bottom:6px">Härteste Nüsse</h2>' +
+    (hard.length ? hard.map(function (h) {
+      var c = S.cards[h.idx];
+      return '<div class="hard"><span>' + esc(c.de) + '</span><span class="fr">' + esc(c.fr) + '</span><span class="chip st-wrong">' + h.w + '× von ' + h.a + '</span></div>';
+    }).join('') + '<div style="margin-top:12px"><button class="btn btn-accent wide" data-action="hard">' + I.again + 'Diese ' + hard.length + ' üben</button></div>'
+      : '<p class="hint" style="margin-top:6px">Noch keine Fehler gesammelt. Entweder du bist sehr gut – oder du hast noch nicht geübt.</p>') +
+    '</section></div>' +
+    '<div class="sync">' + (total ? 'Insgesamt ' + total + ' Antworten an ' + plural(keys.length, 'Tag', 'Tagen') + (first ? ' · seit ' + first.toLocaleDateString('de-DE') : '') : 'Noch keine Antworten gespeichert.') +
+    '<button class="linkbtn danger" data-action="resetstats">Fortschritt zurücksetzen</button></div>' +
+    '</div>';
+}
 function renderMain() {
-  var html = S.view === 'folder' ? folderHTML() : S.view === 'learn' ? learnHTML() : S.view === 'done' ? doneHTML() : homeHTML();
+  var html = S.view === 'stats' ? statsHTML() : S.view === 'folder' ? folderHTML() : S.view === 'learn' ? learnHTML() : S.view === 'done' ? doneHTML() : homeHTML();
   $('#main').innerHTML = html;
   if (S.view === 'learn') showCard();
 }
@@ -948,6 +1054,9 @@ function route(quiet) {
     S.view = 'folder'; S.folderIdx = i;
   } else if (h === '#/lernen' && S.session && !S.session.finished) {
     S.view = 'learn';
+  } else if (h === '#/statistik') {
+    if (prevView !== 'stats') S.quip = '';
+    S.view = 'stats';
   } else if (h === '#/fertig' && S.session && S.session.finished) {
     S.view = 'done';
   } else {
@@ -977,7 +1086,7 @@ function updateProgress() {
   $('#lbar').style.width = (s.total ? s.done / s.total * 100 : 0) + '%';
   $('#lbar').classList.toggle('rep', s.mode === 'repeat');
   $('#lcount').textContent = s.done + ' / ' + s.total;
-  var name = s.scope === 'all' ? 'Alle Ordner' : S.folders[s.folderIdx].name;
+  var name = s.scope === 'all' ? 'Alle Ordner' : s.scope === 'list' ? 'Schwierige Karten' : S.folders[s.folderIdx].name;
   var mode = $('#lmode');
   mode.textContent = name + (s.mode === 'repeat' ? ' · Wiederholung' : '') + ' · ' + dirLabel();
   mode.classList.toggle('rep', s.mode === 'repeat');
@@ -1007,6 +1116,11 @@ function record(c, res) {
   S.progress[c.key] = res; store.set('progress', S.progress);
   if (S.today.day !== dayKey()) S.today = { day: dayKey(), n: 0 };
   S.today.n++; store.set('today', S.today);
+  var d = S.history[S.today.day] || { n: 0, right: 0, almost: 0, wrong: 0 };
+  d.n++; d[res]++; S.history[S.today.day] = d; store.set('history', S.history);
+  var cs = S.cardStats[c.key] || { a: 0, r: 0, w: 0, t: 0 };
+  cs.a++; if (res === 'right') cs.r++; else cs.w++; cs.t = Date.now();
+  S.cardStats[c.key] = cs; store.set('cardStats', S.cardStats);
   s[res]++;
   renderChrome();
 }
@@ -1040,11 +1154,11 @@ function next() {
   if (!s.queue.length) { s.finished = true; go('#/fertig'); return; }
   showCard();
 }
-function startSession(scope, mode) {
-  var pool = scope === 'all' ? allIdx() : S.folders[S.folderIdx].cards.slice();
+function startSession(scope, mode, list) {
+  var pool = list ? list.slice() : scope === 'all' ? allIdx() : S.folders[S.folderIdx].cards.slice();
   var ids = pool.filter(function (i) { if (mode !== 'repeat') return true; var st = status(S.cards[i]); return st === 'almost' || st === 'wrong'; });
   if (!ids.length) return;
-  S.session = { scope: scope, mode: mode, folderIdx: S.folderIdx, queue: shuffle(ids), total: ids.length, done: 0, right: 0, almost: 0, wrong: 0, checked: false, typed: false, finished: false, focusOk: !coarse() };
+  S.session = { scope: scope, mode: mode, pool: pool, folderIdx: S.folderIdx, queue: shuffle(ids), total: ids.length, done: 0, right: 0, almost: 0, wrong: 0, checked: false, typed: false, finished: false, focusOk: !coarse() };
   if (location.hash === '#/lernen') route(); else location.hash = '#/lernen';
 }
 
@@ -1055,8 +1169,16 @@ var ACTIONS = {
   mix: function () { startSession('all', 'all'); },
   mixrep: function () { startSession('all', 'repeat'); },
   learn: function (el) { startSession('folder', el.getAttribute('data-mode')); },
-  again: function (el) { S.folderIdx = S.session.folderIdx; startSession(S.session.scope, el.getAttribute('data-mode')); },
-  quit: function () { var s = S.session; if (s && s.scope === 'folder' && S.folders[s.folderIdx]) go('#/ordner/' + s.folderIdx); else go('#/'); },
+  again: function (el) { var s = S.session; S.folderIdx = s.folderIdx; startSession(s.scope, el.getAttribute('data-mode'), s.scope === 'list' ? s.pool : null); },
+  quit: function () { var s = S.session; if (s && s.scope === 'folder' && S.folders[s.folderIdx]) go('#/ordner/' + s.folderIdx); else if (s && s.scope === 'list') go('#/statistik'); else go('#/'); },
+  stats: function () { go('#/statistik'); },
+  hard: function () { startSession('list', 'all', hardCards().map(function (h) { return h.idx; })); },
+  resetstats: function () {
+    if (!window.confirm('Den ganzen Lernfortschritt auf diesem Gerät löschen? Die Vokabeln selbst bleiben erhalten.')) return;
+    S.progress = {}; S.history = {}; S.cardStats = {}; S.today = { day: dayKey(), n: 0 };
+    ['progress', 'history', 'cardStats', 'today'].forEach(function (k) { store.set(k, k === 'today' ? S.today : {}); });
+    S.quip = 'Alles gelöscht. Ein Neuanfang – très chic.'; render(); playMain();
+  },
   reload: function () { loadData(false); },
   dir: function (el) { S.dir = el.getAttribute('data-dir'); store.set('dir', S.dir); S.revealed = {}; renderMain(); },
   toggledir: function () { S.dir = S.dir === 'de' ? 'fr' : 'de'; store.set('dir', S.dir); renderMain(); },
