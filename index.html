@@ -6,6 +6,7 @@
 <title>Mot à mot – Französisch mit François</title>
 <meta name="description" content="Französisch-Vokabeln lernen mit Karteikarten und François, dem Panda.">
 <meta name="theme-color" content="#F3F5FB">
+<meta name="app-version" content="1.4">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mot à mot">
@@ -36,7 +37,13 @@ main{flex:1;padding:40px 48px 56px}
 .brand{display:flex;align-items:center;gap:10px;background:none;border:0;padding:4px 8px;text-align:left}
 .brand-name{display:block;font-size:24px;line-height:1.1}
 .brand-sub{display:block;font-size:13px;color:var(--muted);font-weight:700}
-.nav{display:flex;flex-direction:column;gap:4px;flex:1;min-height:0;overflow:auto}
+.nav{display:flex;flex-direction:column;gap:4px;flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+@media (min-width:900px){
+  html,body{height:100%;overflow:hidden}
+  .app{height:100vh;height:100dvh;min-height:0}
+  .col{height:100vh;height:100dvh;overflow-y:auto;overscroll-behavior:contain}
+  .sidebar{overscroll-behavior:contain}
+}
 .nav .eyebrow{padding:10px 10px 8px}
 .nav-item{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;padding:8px 10px;border-radius:12px;border:0;background:transparent;text-align:left;color:var(--ink)}
 .nav-item:hover{background:var(--soft)}
@@ -920,7 +927,7 @@ function homeHTML() {
       return '<button class="tile" data-action="open" data-i="' + i + '"><span class="tile-top"><span class="fico" style="background:' + fcolor(i) + '">' + I.folder(22) + '</span>' + tag + '</span>' +
         '<span class="tile-name">' + esc(f.name) + '</span>' + meter(c) + '<span class="tile-meta">' + c.sure + ' von ' + c.n + ' sicher</span></button>';
     }).join('') + '</div></section>' +
-    '<div class="sync">' + (S.status === 'refreshing' ? 'Lade …' : 'Stand: ' + esc(time)) + '<button class="linkbtn" data-action="reload">Neu laden</button></div>' +
+    '<div class="sync">' + (S.status === 'refreshing' ? 'Lade …' : 'Stand: ' + esc(time)) + '<button class="linkbtn" data-action="reload">Neu laden</button><span style="margin-left:auto">App-Version 1.4</span></div>' +
     '</div>';
 }
 function wordRow(ci) {
@@ -1080,7 +1087,7 @@ function route(quiet) {
     if (h && h !== '#/' && S.status === 'ok') history.replaceState(null, '', '#/');
   }
   render();
-  if (!quiet) { window.scrollTo(0, 0); playMain(); }
+  if (!quiet) { window.scrollTo(0, 0); var col = document.querySelector('.col'); if (col) col.scrollTop = 0; playMain(); }
 }
 
 /* ===================== Lernen ===================== */
